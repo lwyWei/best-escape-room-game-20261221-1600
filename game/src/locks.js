@@ -27,6 +27,23 @@ export function drawDialLockPanel(ctx, state) {
     text(ctx, '▼', x, 403, 22, '#26313a', 'center', '800', 'system-ui, sans-serif');
     DIAL_BUTTONS.push({ x: x - 34, y: 382, w: 68, h: 40, dial: i, delta: -1 });
   });
+  // the painting clue, beside the dials: 3 stars, 1 moon, 8 waves
+  fillRound(ctx, 862, 250, 150, 190, 12, '#10283e');
+  strokeRound(ctx, 862, 250, 150, 190, 12, '#d9b36c', 2);
+  text(ctx, 'CLUE', 937, 276, 15, '#ffd98c', 'center', '800', 'system-ui, sans-serif');
+  ctx.fillStyle = '#ffe9a8';
+  [[892, 312], [937, 300], [982, 316]].forEach(([x, y]) => {
+    ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = '#f7ead0';
+  ctx.beginPath(); ctx.arc(937, 352, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#10283e';
+  ctx.beginPath(); ctx.arc(947, 346, 17, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#7fc4c9'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (let i = 0; i < 8; i++) {
+    ctx.beginPath(); ctx.arc(880 + i * 15, 402, 7, Math.PI, Math.PI * 2); ctx.stroke();
+  }
+  text(ctx, 'stars · moon · waves', 937, 426, 12, '#f3d9a0', 'center', '700', 'system-ui, sans-serif');
   drawPadlockIcon(ctx, 640, 478, 1.1, state.locks.dialLock);
   text(ctx, state.locks.dialLock ? '✓ DIAL LOCK OPEN — Brass Key added to inventory' : `Dial reads ${state.dial.join(' – ')} … it clicks only on the right three numbers.`,
     ROOM_W / 2, 532, 19, state.locks.dialLock ? '#2e7d4f' : '#6b5636', 'center', '800');

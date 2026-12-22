@@ -264,8 +264,69 @@ function drawPlantRugLamp(ctx, state, now = 0) {
   ctx.beginPath(); ctx.moveTo(674, 578); ctx.quadraticCurveTo(648, 566 + tailWag, 656 + tailWag, 548); ctx.stroke();
 }
 
+function drawWindowAndSconces(ctx, now = 0) {
+  // arched window: moon, rooftops, curtains — the night outside the locked study
+  fillRound(ctx, 806, 112, 172, 238, 70, '#3a281a');
+  const sky = ctx.createLinearGradient(0, 120, 0, 342);
+  sky.addColorStop(0, '#0e2438');
+  sky.addColorStop(1, '#1d4258');
+  ctx.fillStyle = sky;
+  roundRectPath(ctx, 818, 124, 148, 214, 58);
+  ctx.fill();
+  ctx.fillStyle = '#f7ead0';
+  ctx.beginPath(); ctx.arc(928, 172, 24, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#122e42';
+  ctx.beginPath(); ctx.arc(940, 164, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffe9a8';
+  [[848, 156], [884, 196], [852, 226], [946, 228]].forEach(([x, y], i) => {
+    const tw = 2 + Math.sin(now / 700 + i * 2) * 0.9;
+    ctx.beginPath(); ctx.arc(x, y, tw, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = '#0a1a26';
+  ctx.beginPath();
+  ctx.moveTo(818, 338); ctx.lineTo(818, 292); ctx.lineTo(862, 262); ctx.lineTo(906, 292);
+  ctx.lineTo(936, 270); ctx.lineTo(966, 296); ctx.lineTo(966, 338);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffd98c';
+  [[852, 306], [922, 308], [884, 318]].forEach(([x, y]) => ctx.fillRect(x, y, 9, 12));
+  ctx.strokeStyle = '#d9b36c'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(892, 124); ctx.lineTo(892, 338); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(818, 232); ctx.lineTo(966, 232); ctx.stroke();
+  // curtains
+  ctx.fillStyle = '#7a3b4a';
+  ctx.beginPath(); ctx.moveTo(806, 112); ctx.lineTo(852, 112); ctx.quadraticCurveTo(830, 230, 846, 350); ctx.lineTo(806, 350); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(978, 112); ctx.lineTo(932, 112); ctx.quadraticCurveTo(954, 230, 938, 350); ctx.lineTo(978, 350); ctx.closePath(); ctx.fill();
+  plaque(ctx, 892, 356, 'MOONLIT WINDOW');
+  // wall sconces flanking the clue painting
+  [262, 638].forEach((x) => {
+    const flicker = 0.75 + Math.sin(now / 260 + x) * 0.25;
+    const glow = ctx.createRadialGradient(x, 210, 4, x, 210, 74);
+    glow.addColorStop(0, `rgba(255,201,110,${0.5 * flicker})`);
+    glow.addColorStop(1, 'rgba(255,201,110,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 80, 130, 160, 170);
+    ctx.fillStyle = '#8a6a35';
+    ctx.fillRect(x - 3, 216, 6, 34);
+    ctx.fillStyle = '#ffd98c';
+    ctx.beginPath(); ctx.ellipse(x, 202, 9, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff3d6';
+    ctx.beginPath(); ctx.ellipse(x, 206, 4, 8, 0, 0, Math.PI * 2); ctx.fill();
+  });
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
 export function drawRoomScene(ctx, state, now) {
   drawWallAndFloor(ctx, state);
+  drawWindowAndSconces(ctx, now);
   drawBookshelf(ctx);
   drawCluePainting(ctx);
   drawStoppedClock(ctx, now);

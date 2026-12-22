@@ -228,6 +228,17 @@ function stageScreenshot() {
     addToInventory(state, 'gear');
     say(state, 'Dial lock open — Brass Key + Clock Gear found! Next: keypad safe (7:24).', 'success');
   }
+  if (shot === 'dial') {
+    state.screen = 'room';
+    state.startedAt = performance.now();
+    state.elapsedBefore = 96;
+    state.moves = 8;
+    state.rugLifted = true;
+    addToInventory(state, 'note');
+    state.dial = [3, 1, 0];
+    state.panel = 'dial';
+    say(state, 'Lock 1 — dial drawer. Count the painting: 3 stars, 1 moon, 8 waves.');
+  }
   if (shot === 'keypad') {
     state.panel = 'keypad';
     state.keypadEntry = '07';
