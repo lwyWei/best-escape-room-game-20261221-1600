@@ -10,6 +10,7 @@ export const HOTSPOTS = [
   { id: 'dial', x: 300, y: 430, w: 330, h: 118, label: 'Desk drawer — dial lock' },
   { id: 'keypad', x: 690, y: 392, w: 190, h: 168, label: 'Wall safe — keypad lock' },
   { id: 'door', x: 1010, y: 118, w: 205, h: 452, label: 'Door — final lock' },
+  { id: 'cat', x: 640, y: 532, w: 125, h: 66, label: 'The study cat' },
   { id: 'plant', x: 880, y: 470, w: 105, h: 105, label: 'Plant pot' },
   { id: 'rug', x: 360, y: 545, w: 430, h: 48, label: 'Rug' },
   { id: 'lamp', x: 238, y: 360, w: 70, h: 150, label: 'Lamp' },
@@ -324,8 +325,44 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+function drawChandelierAndGears(ctx, now = 0) {
+  // chandelier over the rug, candles flickering
+  ctx.strokeStyle = '#8a6a35'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(450, 66); ctx.lineTo(450, 92); ctx.stroke();
+  ctx.beginPath(); ctx.arc(450, 104, 66, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  [-64, -32, 0, 32, 64].forEach((dx, i) => {
+    const x = 450 + dx;
+    const y = 104 + Math.abs(dx) * 0.24;
+    const flicker = 0.7 + Math.sin(now / 240 + i * 1.7) * 0.3;
+    const glow = ctx.createRadialGradient(x, y - 18, 2, x, y - 18, 42);
+    glow.addColorStop(0, `rgba(255,214,140,${0.55 * flicker})`);
+    glow.addColorStop(1, 'rgba(255,214,140,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 44, y - 62, 88, 88);
+    ctx.fillStyle = '#f3e5c3';
+    ctx.fillRect(x - 4, y - 14, 8, 18);
+    ctx.fillStyle = '#ffd98c';
+    ctx.beginPath(); ctx.ellipse(x, y - 20, 5, 9, 0, 0, Math.PI * 2); ctx.fill();
+  });
+  // decorative clock gears on the wall, slowly turning
+  [[250, 118, 26], [1040, 92, 20]].forEach(([cx, cy, r], gi) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(now / (gi ? -5200 : 4200));
+    ctx.fillStyle = 'rgba(201,162,39,0.85)';
+    for (let i = 0; i < 8; i++) {
+      ctx.save(); ctx.rotate((i * Math.PI) / 4); ctx.fillRect(-4, -r - 7, 8, 10); ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1d3a41';
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+}
+
 export function drawRoomScene(ctx, state, now) {
   drawWallAndFloor(ctx, state);
+  drawChandelierAndGears(ctx, now);
   drawWindowAndSconces(ctx, now);
   drawBookshelf(ctx);
   drawCluePainting(ctx);

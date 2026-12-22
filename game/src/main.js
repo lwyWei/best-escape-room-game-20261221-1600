@@ -16,7 +16,7 @@ import {
 import { drawTitleScreen, drawEscapeScreen, START_BUTTON, RESTART_BUTTON } from './title-escape.js';
 import {
   soundClick, soundDialTick, soundKeypadBeep, soundWrongCode,
-  soundLockOpen, soundEscape, soundPickup,
+  soundLockOpen, soundEscape, soundPickup, playToneCat,
 } from './audio.js';
 
 const canvas = document.getElementById('game');
@@ -126,6 +126,11 @@ function clickHotspot(id) {
     return;
   }
   if (id === 'plant') { state.plantSearched = true; state.panel = 'plant'; return; }
+  if (id === 'cat') {
+    playToneCat(state);
+    say(state, 'The cat blinks slowly, then looks pointedly at the painting, the clock, and the door. Cats know.');
+    return;
+  }
   state.panel = id; // books | painting | clock | dial | keypad | door
   const lines = {
     books: 'Books on gears, tides and locks. One margin note looks useful.',
@@ -226,7 +231,16 @@ function stageScreenshot() {
     state.locks.dialLock = true;
     addToInventory(state, 'brassKey');
     addToInventory(state, 'gear');
-    say(state, 'Dial lock open — Brass Key + Clock Gear found! Next: keypad safe (7:24).', 'success');
+    if (shot === 'room') {
+      state.locks.keypadLock = true;
+      addToInventory(state, 'crank');
+      state.keypadEntry = '0724';
+      state.moves = 21;
+      state.elapsedBefore = 318;
+      say(state, 'Two locks open, inventory full — key, gear and crank. One door lock left!', 'success');
+    } else {
+      say(state, 'Dial lock open — Brass Key + Clock Gear found! Next: keypad safe (7:24).', 'success');
+    }
   }
   if (shot === 'dial') {
     state.screen = 'room';
@@ -241,7 +255,7 @@ function stageScreenshot() {
   }
   if (shot === 'keypad') {
     state.panel = 'keypad';
-    state.keypadEntry = '07';
+    state.keypadEntry = '072';
     state.moves = 17;
     say(state, 'Lock 2 — keypad safe. The clue is in plain sight: the clock stopped at 7:24.');
   }
