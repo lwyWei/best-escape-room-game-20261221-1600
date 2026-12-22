@@ -95,6 +95,23 @@ export function drawNoteIcon(ctx, cx, cy, scale = 1) {
   ctx.restore();
 }
 
+export function drawGearIcon(ctx, cx, cy, scale = 1) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = '#c9a227';
+  for (let i = 0; i < 8; i++) {
+    ctx.save();
+    ctx.rotate((i * Math.PI) / 4);
+    ctx.fillRect(-4, -22, 8, 10);
+    ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#26313a';
+  ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
 export function wrapText(ctx, str, x, y, maxWidth, lineHeight, size, color, align = 'left') {
   ctx.font = `600 ${size}px Georgia, serif`;
   const words = str.split(' ');

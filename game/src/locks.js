@@ -69,17 +69,18 @@ export function drawKeypadLockPanel(ctx, state) {
 }
 
 export function drawDoorLockPanel(ctx, state) {
-  drawPanelFrame(ctx, 'Lock 3 — The Brass-Key Door', 'It wants the brass key turned, then the crank wound.');
+  drawPanelFrame(ctx, 'Lock 3 — The Brass-Key Door', 'Key turned, gear seated, crank wound — in that order.');
   fillRound(ctx, 545, 205, 190, 250, 10, '#5d3d26');
   strokeRound(ctx, 545, 205, 190, 250, 10, '#d9b36c', 3);
   drawPadlockIcon(ctx, 640, 320, 1.6, state.locks.doorLock);
-  const ready = hasItem(state, 'brassKey') && hasItem(state, 'crank');
+  const ready = hasItem(state, 'brassKey') && hasItem(state, 'gear') && hasItem(state, 'crank');
+  text(ctx, hasItem(state, 'gear') ? '⚙ Clock Gear ✓' : '⚙ Clock Gear — missing (hollow book)', ROOM_W / 2, 452, 16, hasItem(state, 'gear') ? '#2e7d4f' : '#8c4444', 'center', '800', 'system-ui, sans-serif');
   if (hasItem(state, 'brassKey')) { drawBrassKeyIcon(ctx, 430, 300, 1.2); text(ctx, 'Brass Key ✓', 430, 345, 16, '#2e7d4f', 'center', '800', 'system-ui, sans-serif'); }
   else text(ctx, 'Brass Key — missing\n(dial drawer)', 430, 320, 16, '#8c4444', 'center', '700', 'system-ui, sans-serif');
   if (hasItem(state, 'crank')) { drawCrankIcon(ctx, 850, 300, 1.2); text(ctx, 'Crank ✓', 850, 345, 16, '#2e7d4f', 'center', '800', 'system-ui, sans-serif'); }
   else text(ctx, 'Crank — missing\n(keypad safe)', 850, 320, 16, '#8c4444', 'center', '700', 'system-ui, sans-serif');
   fillRound(ctx, DOOR_BUTTON.x, DOOR_BUTTON.y, DOOR_BUTTON.w, DOOR_BUTTON.h, 16, ready ? '#2e7d4f' : '#9a8f7a');
-  text(ctx, ready ? '🗝  TURN KEY + WIND CRANK' : 'LOCKED — FIND BOTH ITEMS', ROOM_W / 2, DOOR_BUTTON.y + 32, 19, '#fff', 'center', '800', 'system-ui, sans-serif');
+  text(ctx, ready ? '🗝  KEY + GEAR + CRANK — ESCAPE' : 'LOCKED — FIND ALL THREE ITEMS', ROOM_W / 2, DOOR_BUTTON.y + 32, 19, '#fff', 'center', '800', 'system-ui, sans-serif');
 }
 
 export function checkDialLock(state) {
@@ -94,7 +95,8 @@ export function nextHint(state) {
   if (!hasItem(state, 'note')) return 'Hint: lift the rug. Someone hid a note where feet rarely look.';
   if (!state.locks.dialLock) return 'Hint: count the painting — stars, then moon, then waves — and set the desk dials to those three numbers.';
   if (!state.locks.keypadLock) return 'Hint: the clock stopped at 7:24. A four-digit keypad wants 0, 7, 2, 4.';
-  if (!state.locks.doorLock) return 'Hint: you hold the brass key and the crank. Click the door and use both.';
+  if (!hasItem(state, 'gear')) return 'Hint: one book on the shelf is hollow. Open the bookshelf and take the clock gear.';
+  if (!state.locks.doorLock) return 'Hint: key, gear and crank in hand — click the door and use all three.';
   return 'Hint: walk out. You have earned it.';
 }
 

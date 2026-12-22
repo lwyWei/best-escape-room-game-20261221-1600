@@ -1,5 +1,7 @@
 // Examine / zoom panels for clues: painting, clock, books, note, plant.
-import { fillRound, strokeRound, text, wrapText, drawNoteIcon } from './draw.js';
+import { fillRound, strokeRound, text, wrapText, drawNoteIcon, drawGearIcon } from './draw.js';
+
+export const HOLLOW_BOOK_BUTTON = { x: 430, y: 505, w: 420, h: 52 };
 import { ROOM_W } from './state.js';
 
 export function drawPanelFrame(ctx, title, subtitle) {
@@ -69,11 +71,15 @@ export function drawCluePanel(ctx, state) {
       ctx.restore();
     });
     wrapText(ctx, 'Inside “A History of Locks”, a pencilled margin note: “Every lock in this study answers to something already in the room. Look, don’t guess.”',
-      ROOM_W / 2, 510, 620, 26, 18, '#26313a', 'center');
+      ROOM_W / 2, 480, 620, 24, 17, '#26313a', 'center');
+    const hasGear = state.inventory.includes('gear');
+    fillRound(ctx, HOLLOW_BOOK_BUTTON.x, HOLLOW_BOOK_BUTTON.y, HOLLOW_BOOK_BUTTON.w, HOLLOW_BOOK_BUTTON.h, 14, hasGear ? '#9a8f7a' : '#2e7d4f');
+    if (!hasGear) drawGearIcon(ctx, 478, HOLLOW_BOOK_BUTTON.y + 26, 0.9);
+    text(ctx, hasGear ? 'Hollow book — Clock Gear taken ✓' : '📖  OPEN THE HOLLOW BOOK', ROOM_W / 2 + (hasGear ? 0 : 24), HOLLOW_BOOK_BUTTON.y + 27, 19, '#fff', 'center', '800', 'system-ui, sans-serif');
   } else if (state.panel === 'note') {
     drawPanelFrame(ctx, 'Torn Note', 'Found under the rug, in hurried pencil.');
     drawNoteIcon(ctx, 470, 330, 3.2);
-    wrapText(ctx, '“Drawer first — the painting counts it out. Safe second — the clock remembers. Then my brass key and the crank, and the door is yours. — E.”',
+    wrapText(ctx, '“Drawer first — the painting counts it out. Safe second — the clock remembers. Then brass key, gear and crank, and the door is yours. — E.”',
       730, 300, 400, 34, 23, '#26313a', 'center');
   } else if (state.panel === 'plant') {
     drawPanelFrame(ctx, 'The Plant Pot', 'Damp soil, three cigarette ends, no key.');

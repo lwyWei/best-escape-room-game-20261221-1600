@@ -47,7 +47,7 @@ export function drawEscapeScreen(ctx, state, now) {
   drawBrassKeyIcon(ctx, 640, 362, 1.3);
   const rating = state.hintsUsed === 0 ? '★★★  Master clockmaker — no hints!' : state.hintsUsed <= 2 ? '★★☆  Sharp-eyed escape' : '★☆☆  Out is out!';
   text(ctx, rating, ROOM_W / 2, 420, 24, '#ffd98c', 'center', '800', 'system-ui, sans-serif');
-  text(ctx, `Time ${formatClockTime(state.finishedIn)}    ·    Moves ${state.moves}    ·    Hints ${state.hintsUsed}    ·    Items found ${state.inventory.length}/3`,
+  text(ctx, `Time ${formatClockTime(state.finishedIn)}    ·    Moves ${state.moves}    ·    Hints ${state.hintsUsed}    ·    Items found ${state.inventory.length}/4`,
     ROOM_W / 2, 462, 19, '#dfe9ec', 'center', '700', 'system-ui, sans-serif');
   fillRound(ctx, RESTART_BUTTON.x, RESTART_BUTTON.y, RESTART_BUTTON.w, RESTART_BUTTON.h, 18, '#2e7d4f');
   strokeRound(ctx, RESTART_BUTTON.x, RESTART_BUTTON.y, RESTART_BUTTON.w, RESTART_BUTTON.h, 18, '#8fe3ae', 2);

@@ -116,7 +116,7 @@ function drawCluePainting(ctx) {
   plaque(ctx, 450, 356, 'CLUE IN PLAIN SIGHT');
 }
 
-function drawStoppedClock(ctx) {
+function drawStoppedClock(ctx, now = 0) {
   fillRound(ctx, 660, 118, 108, 178, 14, '#4a3120');
   strokeRound(ctx, 660, 118, 108, 178, 14, '#d9b36c', 2);
   ctx.fillStyle = '#f7ead0';
@@ -135,11 +135,12 @@ function drawStoppedClock(ctx) {
   ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(714, 172);
   ctx.lineTo(714 + Math.sin((24 / 60) * Math.PI * 2) * 34, 172 - Math.cos((24 / 60) * Math.PI * 2) * 34); ctx.stroke();
-  // pendulum
+  // pendulum, still swinging though the hands stopped
+  const swing = Math.sin(now / 620) * 16;
   ctx.strokeStyle = '#d9b36c'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(714, 222); ctx.lineTo(714, 268); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(714, 222); ctx.lineTo(714 + swing, 268); ctx.stroke();
   ctx.fillStyle = '#d9b36c';
-  ctx.beginPath(); ctx.arc(714, 274, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(714 + swing, 274, 11, 0, Math.PI * 2); ctx.fill();
   plaque(ctx, 714, 300, 'CLOCK · 7:24');
 }
 
@@ -219,7 +220,7 @@ function drawDoor(ctx, state) {
   plaque(ctx, 1113, 578, state.locks.doorLock ? '✓ DOOR OPEN — ESCAPE!' : 'LOCK 3 · BRASS-KEY DOOR', state.locks.doorLock);
 }
 
-function drawPlantRugLamp(ctx, state) {
+function drawPlantRugLamp(ctx, state, now = 0) {
   // rug (note hidden underneath)
   ctx.fillStyle = state.rugLifted ? '#7a3b3b' : '#8c4444';
   ctx.beginPath();
@@ -259,18 +260,26 @@ function drawPlantRugLamp(ctx, state) {
   ctx.moveTo(744, 554); ctx.lineTo(748, 541); ctx.lineTo(752, 554);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#141c20'; ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.moveTo(674, 578); ctx.quadraticCurveTo(648, 566, 656, 548); ctx.stroke();
+  const tailWag = Math.sin(now / 480) * 7;
+  ctx.beginPath(); ctx.moveTo(674, 578); ctx.quadraticCurveTo(648, 566 + tailWag, 656 + tailWag, 548); ctx.stroke();
 }
 
 export function drawRoomScene(ctx, state, now) {
   drawWallAndFloor(ctx, state);
   drawBookshelf(ctx);
   drawCluePainting(ctx);
-  drawStoppedClock(ctx);
+  drawStoppedClock(ctx, now);
   drawDeskDialLock(ctx, state);
   drawKeypadSafe(ctx, state);
   drawDoor(ctx, state);
-  drawPlantRugLamp(ctx, state);
+  drawPlantRugLamp(ctx, state, now);
+  // dust motes drifting in the lamp light
+  ctx.fillStyle = 'rgba(255,233,168,0.55)';
+  for (let i = 0; i < 26; i++) {
+    const mx = 180 + ((i * 173 + now / 28) % 760);
+    const my = 150 + ((i * 97 + Math.sin(now / 900 + i) * 22 + 420) % 420);
+    ctx.beginPath(); ctx.arc(mx, my, 1.8, 0, Math.PI * 2); ctx.fill();
+  }
   // hover highlight + tooltip
   const hot = HOTSPOTS.find((h) => h.id === state.hover);
   if (hot && !state.panel) {

@@ -7,7 +7,7 @@ import {
 import { drawRoomScene, HOTSPOTS } from './room-scene.js';
 import { drawHud, drawMessageBar, drawControlsHelp } from './hud.js';
 import { drawInventoryBar } from './inventory.js';
-import { drawCluePanel } from './clue-panels.js';
+import { drawCluePanel, HOLLOW_BOOK_BUTTON } from './clue-panels.js';
 import {
   drawDialLockPanel, drawKeypadLockPanel, drawDoorLockPanel,
   checkDialLock, checkKeypadLock, nextHint, drawHintToast,
@@ -93,7 +93,7 @@ function pressKeypad(label) {
 }
 
 function tryDoorLock() {
-  if (hasItem(state, 'brassKey') && hasItem(state, 'crank')) {
+  if (hasItem(state, 'brassKey') && hasItem(state, 'gear') && hasItem(state, 'crank')) {
     state.locks.doorLock = true;
     state.finishedIn = elapsedSeconds(state, performance.now());
     state.screen = 'escape';
@@ -102,7 +102,7 @@ function tryDoorLock() {
     soundEscape(state);
   } else {
     state.shake = 10;
-    say(state, 'The door will not budge: it wants the brass key (dial drawer) and the crank (keypad safe).', 'error');
+    say(state, 'The door will not budge: brass key (dial drawer), clock gear (hollow book), crank (keypad safe).', 'error');
     soundWrongCode(state);
   }
 }
@@ -168,6 +168,13 @@ canvas.addEventListener('pointerdown', (event) => {
       if (btn) { state.moves++; pressKeypad(btn.label); return; }
     }
     if (state.panel === 'door' && inRect(p, DOOR_BUTTON)) { state.moves++; tryDoorLock(); return; }
+    if (state.panel === 'books' && inRect(p, HOLLOW_BOOK_BUTTON) && !hasItem(state, 'gear')) {
+      state.moves++;
+      addToInventory(state, 'gear');
+      say(state, 'The hollow book hides a Clock Gear. Added to your inventory — the door mechanism wants it.', 'success');
+      soundPickup(state);
+      return;
+    }
     return;
   }
   // inventory note click re-reads the note
@@ -218,7 +225,8 @@ function stageScreenshot() {
     state.dial = [3, 1, 8];
     state.locks.dialLock = true;
     addToInventory(state, 'brassKey');
-    say(state, 'Dial lock open — Brass Key found! Next: keypad safe (clock 7:24).', 'success');
+    addToInventory(state, 'gear');
+    say(state, 'Dial lock open — Brass Key + Clock Gear found! Next: keypad safe (7:24).', 'success');
   }
   if (shot === 'keypad') {
     state.panel = 'keypad';
